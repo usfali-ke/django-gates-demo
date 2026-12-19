@@ -21,7 +21,7 @@ patches:
         value: DJANGO_ALLOWED_HOSTS
       - op: replace
         path: /spec/template/spec/containers/0/env/1/value
-        value: localhost,django-gates-demo,django-gates-demo-canary,django-gates-demo-stable,django-gates-demo.django-gates-demo-prod.svc,django-gates-demo-canary.django-gates-demo-prod.svc,django-gates-demo-stable.django-gates-demo-prod.svc
+        value: localhost,django-gates-demo,django-gates-demo-canary,django-gates-demo-stable,django-gates-demo.django-gates-demo-prod.svc,django-gates-demo-canary.django-gates-demo-prod.svc,django-gates-demo-stable.django-gates-demo-prod.svc,django-gates-demo-prod.localtest.me
   - target: {kind: AnalysisTemplate, name: django-gates-demo-canary-health}
     patch: |
       - op: replace

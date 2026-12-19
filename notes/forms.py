@@ -7,7 +7,7 @@ class NoteForm(forms.ModelForm):
     class Meta:
         model = Note
         fields = ["text"]
-        widgets = {"text": forms.TextInput(attrs={"maxlength": MAX_TEXT, "autocomplete": "off"})}
+        widgets = {"text": forms.TextInput(attrs={"maxlength": MAX_TEXT, "autocomplete": "off", "placeholder": "Write a note…"})}
 
     def clean_text(self):
         text = self.cleaned_data["text"].strip()

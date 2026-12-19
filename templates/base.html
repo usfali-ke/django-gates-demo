@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Notes{% endblock %} · django-gates-demo page</title>
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Notes{% endblock %} · django-gates-demo</title>
 {% load static %}<link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
-<header>
-  <h1>django-gates-demo applications</h1>
-   <h1>django-gates-demo applications</h1>
-   <h1>django-gates-demo applications</h1>
+<header class="bar">
+  <a class="brand" href="{% url 'notes:list' %}">django-gates-demo</a>
   {% if user.is_authenticated %}
-  <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-    <span>{{ user.username }}</span> <button type="submit">Log out</button>
+  <form method="post" action="{% url 'logout' %}" class="who">{% csrf_token %}
+    <span>{{ user.username }}</span>
+    <button type="submit" class="ghost">Log out</button>
   </form>
   {% endif %}
 </header>
