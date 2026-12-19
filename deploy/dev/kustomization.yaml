@@ -32,4 +32,4 @@ images:
   # starts at the digest prod already ran; promotion replaces it.
   - name: django-gates-demo
     newName: ghcr.io/usfali-ke/django-gates-demo
-    digest: sha256:a5367ced073f2f0dc51a1d075ce8f95338b87e5d5a71b44f64cf86341c671abb
+    digest: sha256:90a54fa038a9589ae6aa77debe3de8bf948ae29c44b3f9d132fa9cf26edeceee
