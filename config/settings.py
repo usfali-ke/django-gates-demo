@@ -74,15 +74,46 @@ TEMPLATES = [
     },
 ]
 
-# SQLite in a writable volume (/data in the image): the root filesystem is
-# read-only, and the deployment has no external database to depend on.
-DATABASES = {
-    "default": {
+def database_config(env, debug: bool, base_dir: Path) -> dict:
+    """The default database, from the environment.
+
+    PostgreSQL when DJANGO_DB_HOST is set (the deployed environments: host, port, name, user
+    and password come from a Secret). SQLite only when asked for explicitly with DJANGO_DB_PATH
+    (local development and the unit tests), or under DJANGO_DEBUG=true. With neither, refuse to
+    start: a pod that lost its database settings must not come up healthy on a private,
+    throwaway SQLite file and quietly lose what it is given.
+    """
+    host = env.get("DJANGO_DB_HOST", "").strip()
+    if host:
+        missing = [n for n in ("DJANGO_DB_NAME", "DJANGO_DB_USER", "DJANGO_DB_PASSWORD") if not env.get(n)]
+        if missing:
+            raise ImproperlyConfigured(f"DJANGO_DB_HOST is set, so {', '.join(missing)} must be set too")
+        return {
+            "ENGINE": "django.db.backends.postgresql",
+            "HOST": host,
+            "PORT": env.get("DJANGO_DB_PORT", "5432"),
+            "NAME": env["DJANGO_DB_NAME"],
+            "USER": env["DJANGO_DB_USER"],
+            "PASSWORD": env["DJANGO_DB_PASSWORD"],
+            # Reuse a connection for a minute (gunicorn threads are long-lived); a dead one is
+            # replaced before use instead of failing the request.
+            "CONN_MAX_AGE": int(env.get("DJANGO_DB_CONN_MAX_AGE", "60")),
+            "CONN_HEALTH_CHECKS": True,
+            # `prefer` works against the in-cluster server as it is; set `require` or
+            # `verify-full` (and the certificate) when the server offers TLS.
+            "OPTIONS": {"sslmode": env.get("DJANGO_DB_SSLMODE", "prefer"), "connect_timeout": int(env.get("DJANGO_DB_CONNECT_TIMEOUT", "5"))},
+        }
+    path = env.get("DJANGO_DB_PATH") or (str(base_dir / "db.sqlite3") if debug else "")
+    if not path:
+        raise ImproperlyConfigured("No database configured: set DJANGO_DB_HOST (PostgreSQL) or, for development only, DJANGO_DB_PATH or DJANGO_DEBUG=true")
+    return {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+        "NAME": path,
         "OPTIONS": {"transaction_mode": "IMMEDIATE", "init_command": "PRAGMA journal_mode=WAL;"},
     }
-}
+
+
+DATABASES = {"default": database_config(os.environ, DEBUG, BASE_DIR)}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_PASSWORD_VALIDATORS = [

@@ -7,7 +7,7 @@
 # - finds a ready pod in $NS running $DIGEST (the pod under test must run
 #   the released digest) and port-forwards to it;
 # - with TEST_USERS=true (never in prod), creates two random-password users
-#   in that pod (the demo's SQLite is per pod), the password on stdin,
+#   in the database (through that pod), the password on stdin,
 #   never in argv; named after the control, so test jobs don't share them;
 # - starts the Caddy TLS proxy (tests/env/Caddyfile) in front of it.
 #

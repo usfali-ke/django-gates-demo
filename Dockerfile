@@ -24,7 +24,7 @@ COPY templates ./templates
 COPY static ./static
 # collectstatic imports the settings, which refuse to load without a key;
 # this one exists only for this step and is never in the image.
-RUN DJANGO_SECRET_KEY=collectstatic-build-step-only \
+RUN DJANGO_SECRET_KEY=collectstatic-build-step-only DJANGO_DB_PATH=:memory: \
     /app/.venv/bin/python manage.py collectstatic --noinput \
  && mkdir /data
 
@@ -47,13 +47,12 @@ RUN apt-get update -qq \
 RUN rm -rf /usr/local/lib/python3.13/site-packages/pip /usr/local/lib/python3.13/site-packages/pip-*.dist-info /usr/local/bin/pip*
 WORKDIR /app
 COPY --from=builder /app /app
-# SQLite lives here; in Kubernetes it is a volume, so this only matters
-# when the image runs without one.
+# Scratch directory for a development SQLite file (DJANGO_DB_PATH); the
+# deployed app uses PostgreSQL and never writes here.
 COPY --from=builder --chown=10001:10001 /data /data
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    DJANGO_DB_PATH=/data/db.sqlite3 \
     HOME=/tmp
 # Numeric, so runAsNonRoot can verify it without an /etc/passwd entry.
 USER 10001:10001

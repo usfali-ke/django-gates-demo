@@ -1,5 +1,6 @@
 """gunicorn settings. Migrations run once, in the master, before workers
-fork — the image has no shell entrypoint to do it."""
+fork (config/startup.py: pods take turns on a shared database) — the image has
+no shell entrypoint to do it."""
 
 import tempfile
 
@@ -20,7 +21,7 @@ def on_starting(server):
     import django
 
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-    from django.core.management import call_command
-
     django.setup()
-    call_command("migrate", interactive=False, verbosity=1)
+    from config.startup import migrate
+
+    migrate()
