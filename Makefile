@@ -139,3 +139,12 @@ $(LIVE):
 	@test -n "$$BASE_URL" || { echo "BASE_URL (and the users, for all but smoke) must point at a running app"; exit 2; }
 	@OUT=reports bash tests/env/live-suite.sh $@ $(SUITE); \
 	  RC=$$(cat reports/$@/rc) LABEL="$(SUITE) against $$BASE_URL" $(call VERDICT,pytest + requests) tests reports/$@/junit.xml
+
+# Unit tests against a throwaway PostgreSQL (the deployed engine), not SQLite.
+.PHONY: test-postgres
+test-postgres:
+	@docker rm -f dgd-test-pg >/dev/null 2>&1; \
+	docker run -d --rm --name dgd-test-pg -e POSTGRES_PASSWORD=t -e POSTGRES_DB=app -p 127.0.0.1:55432:5432 postgres:16-alpine >/dev/null; \
+	until docker exec dgd-test-pg pg_isready -U postgres -d app >/dev/null 2>&1; do sleep 1; done; sleep 2; \
+	DJANGO_DB_HOST=127.0.0.1 DJANGO_DB_PORT=55432 DJANGO_DB_NAME=app DJANGO_DB_USER=postgres DJANGO_DB_PASSWORD=t \
+	  uv run pytest tests/unit -q; rc=$$?; docker rm -f dgd-test-pg >/dev/null; exit $$rc

@@ -8,6 +8,7 @@ dependencies = [
     "django>=6.1,<6.2",
     "gunicorn>=26",
     "whitenoise>=6.12",
+    "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]
