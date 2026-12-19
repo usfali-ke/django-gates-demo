@@ -848,8 +848,10 @@ jobs:
           [ "$got" = "$DIGEST" ] || { echo "::error::image artifact is $got, the build said $DIGEST"; exit 0; }
           # docker load only reads OCI layouts with the containerd image store
           skopeo copy --quiet "oci-archive:$RUNNER_TEMP/image/image.oci.tar" "docker-daemon:$IMAGE_TAG"
+          # PostgreSQL settings are required to load; check --deploy never connects, so these point nowhere.
           DJANGO_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))'); export DJANGO_SECRET_KEY
           docker run --rm --read-only --tmpfs /tmp -e DJANGO_SECRET_KEY -e DJANGO_ALLOWED_HOSTS=app.example.invalid \
+            -e DJANGO_DB_HOST=db.invalid -e DJANGO_DB_NAME=check -e DJANGO_DB_USER=check -e DJANGO_DB_PASSWORD=check \
             "$IMAGE_TAG" python manage.py check --deploy --fail-level WARNING > "$OUT/check-deploy.txt" 2>&1
           echo "rc=$?" >> "$GITHUB_OUTPUT"
       - id: verdict
