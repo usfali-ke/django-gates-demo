@@ -13,7 +13,8 @@ def _cursor(results):
 
 
 def test_sqlite_migrates_without_a_lock():
-    with mock.patch.object(startup, "call_command") as cc, mock.patch.object(startup, "connections") as conns:
+    with mock.patch.object(startup, "connection", mock.MagicMock(vendor="sqlite")), \
+            mock.patch.object(startup, "call_command") as cc, mock.patch.object(startup, "connections") as conns:
         startup.migrate()
     cc.assert_called_once_with("migrate", interactive=False, verbosity=1)
     conns.close_all.assert_called_once()
@@ -50,7 +51,8 @@ def test_gives_up_when_the_lock_is_never_released():
 
 
 def test_connections_close_even_when_migrate_fails():
-    with mock.patch.object(startup, "call_command", side_effect=RuntimeError("boom")), \
+    with mock.patch.object(startup, "connection", mock.MagicMock(vendor="sqlite")), \
+            mock.patch.object(startup, "call_command", side_effect=RuntimeError("boom")), \
             mock.patch.object(startup, "connections") as conns:
         with pytest.raises(RuntimeError):
             startup.migrate()
