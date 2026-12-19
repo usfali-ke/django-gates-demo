@@ -117,6 +117,7 @@ django-deploy-check:
 	@mkdir -p reports/$@
 	@DJANGO_SECRET_KEY=$$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))') \
 	  docker run --rm --read-only --tmpfs /tmp -e DJANGO_SECRET_KEY -e DJANGO_ALLOWED_HOSTS=app.example.invalid \
+	  -e DJANGO_DB_HOST=db.invalid -e DJANGO_DB_NAME=check -e DJANGO_DB_USER=check -e DJANGO_DB_PASSWORD=check \
 	  $(IMAGE_TAG) python manage.py check --deploy --fail-level WARNING > reports/$@/check-deploy.txt 2>&1; \
 	  RC=$$? NATIVE=check-deploy.txt $(call VERDICT,django check --deploy) django-check reports/$@/check-deploy.txt $(call SHOW,check-deploy.txt)
 
