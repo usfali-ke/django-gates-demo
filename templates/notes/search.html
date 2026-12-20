@@ -1,12 +1,14 @@
 {% extends "base.html" %}
+{% block title %}Search{% endblock %}
 {% block content %}
 {# Django auto-escapes both the term and the note text. #}
 <h2>Results for {{ q }}</h2>
-<ul>
+<ul class="notes">
 {% for note in notes %}
   <li>{{ note.text }}</li>
 {% empty %}
-  <li>No matching notes.</li>
+  <li class="empty">No matching notes.</li>
 {% endfor %}
 </ul>
+<p><a href="{% url 'notes:list' %}">&larr; Back to your notes</a></p>
 {% endblock %}

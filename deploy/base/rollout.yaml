@@ -98,6 +98,12 @@ spec:
                 secretKeyRef:
                   name: django-gates-demo-db
                   key: password
+            # Where the settings and the app are, stated for whatever starts before gunicorn does: an observability agent
+            # that loads with the interpreter imports the settings first, and gunicorn has not yet put /app on the path.
+            - name: DJANGO_SETTINGS_MODULE
+              value: config.settings
+            - name: PYTHONPATH
+              value: /app
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

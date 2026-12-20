@@ -1,19 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Your notes</h2>
-<form method="post" action="{% url 'notes:list' %}">{% csrf_token %}
-  {{ form.non_field_errors }}
-  {{ form.text.errors }}
-  <label for="{{ form.text.id_for_label }}">New note(s)</label> {{ form.text }}
+<form method="post" action="{% url 'notes:list' %}" class="compose">{% csrf_token %}
+  <label class="sr" for="{{ form.text.id_for_label }}">New note</label>
+  {{ form.text }}
   <button type="submit">Add</button>
 </form>
-<ul>
+{{ form.non_field_errors }}
+{{ form.text.errors }}
+<ul class="notes">
 {% for note in notes %}
   <li><span>{{ note.text }}</span>
-    <form method="post" action="{% url 'notes:delete' note.pk %}" class="inline">{% csrf_token %}<button type="submit">Delete</button></form>
+    <form method="post" action="{% url 'notes:delete' note.pk %}" class="inline">{% csrf_token %}<button type="submit" class="ghost danger">Delete</button></form>
   </li>
 {% empty %}
-  <li>No notes yet.</li>
+  <li class="empty">No notes yet.</li>
 {% endfor %}
 </ul>
+<form method="get" action="{% url 'notes:search' %}" class="search">
+  <label class="sr" for="q">Search notes</label>
+  <input id="q" type="search" name="q" maxlength="200" placeholder="Search your notes" autocomplete="off">
+  <button type="submit" class="ghost">Search</button>
+</form>
 {% endblock %}

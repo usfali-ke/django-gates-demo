@@ -169,3 +169,22 @@ def test_settings_refuse_to_start_without_secret(monkeypatch):
         importlib.reload(s)
     monkeypatch.setenv("DJANGO_SECRET_KEY", "restored-" + "y" * 50)
     importlib.reload(s)
+
+
+@pytest.mark.django_db
+def test_login_post_passes_csrf_when_origin_matches_the_host(settings):
+    """Behind the ingress the browser's Origin is the public name; Django must see that same host."""
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+
+    settings.ALLOWED_HOSTS = ["app.localtest.me"]
+    get_user_model().objects.create_user("u", password="pw-for-test-only-1")
+    c = Client(enforce_csrf_checks=True)
+    page = c.get("/accounts/login/", secure=True, HTTP_HOST="app.localtest.me")
+    token = page.cookies["csrftoken"].value
+    ok = c.post("/accounts/login/", {"username": "u", "password": "pw-for-test-only-1", "csrfmiddlewaretoken": token},
+                secure=True, HTTP_HOST="app.localtest.me", HTTP_ORIGIN="https://app.localtest.me")
+    assert ok.status_code == 302
+    bad = c.post("/accounts/login/", {"username": "u", "password": "pw-for-test-only-1", "csrfmiddlewaretoken": token},
+                 secure=True, HTTP_HOST="app.localtest.me", HTTP_ORIGIN="https://other.example")
+    assert bad.status_code == 403
